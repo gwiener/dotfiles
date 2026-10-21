@@ -19,11 +19,18 @@ stow package mirroring the home directory structure. Install any package with:
 | yazi       | Yazi file manager & previewers    |
 | zsh        | ZSH plugin-based shell setup      |
 
+## Yazi Markdown preview
+
+Yazi previews Markdown with [leaf](https://leaf.rivolink.mg/)
+(`brew install leaf-markdown-viewer`) via the `piper` plugin, switching leaf's
+theme with the terminal's light/dark mode.
+
 ## Rich
 
 [rich-cli](https://github.com/Textualize/rich-cli) renders Markdown, code, CSV
-and more in the terminal. It previews Markdown files in Yazi, and ZSH aliases
-it as `rr` with completion for files and options (`zsh/.../plugins/rich.zsh`).
+and more in the terminal. It's an alternative Yazi Markdown previewer
+(`rich-preview`, commented out in `yazi.toml`), and ZSH aliases it as `rr` with
+completion for files and options (`zsh/.../plugins/rich.zsh`).
 
 rich-cli pins an old `rich` library without Markdown table support, so install
 it as a uv tool with `rich` overridden:
