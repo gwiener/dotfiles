@@ -1,0 +1,14 @@
+# Yazi theme — native light/dark switching.
+#
+# Yazi queries the terminal's background (OSC 11) and picks `dark` or `light`
+# below accordingly. Ghostty reports its current appearance and swaps its
+# palette on macOS light/dark (see ghostty/config: `theme = light:...,dark:...`),
+# so this follows the system automatically — no dark()/appear() shim needed.
+#
+# Both flavors are vendored under ./flavors/ (referenced without the .yazi
+# suffix). To override individual styles, add the relevant [mgr]/[status]/…
+# tables below — the user's theme.toml always wins over the flavor's.
+
+[flavor]
+dark  = "vscode-dark-modern"
+light = "vscode-light-modern"
