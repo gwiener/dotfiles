@@ -12,6 +12,8 @@ zstyle ':completion:*' menu no
 source "/opt/homebrew/opt/fzf-tab/share/fzf-tab/fzf-tab.zsh"
 zstyle ':fzf-tab:*' continuous-trigger '/'
 zstyle ':fzf-tab:*' switch-group ',' '.'
+# Inherit FZF_DEFAULT_OPTS (--color=16 follows light/dark) instead of fzf's dark default
+zstyle ':fzf-tab:*' use-fzf-default-opts yes
 zstyle ':completion:*:(task|tw):*' sort false
 
 eval "$(uv generate-shell-completion zsh)"
