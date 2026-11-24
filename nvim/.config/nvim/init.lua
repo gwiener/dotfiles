@@ -43,6 +43,24 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function() vim.opt_local.spell = false end,
 })
 
+-- Folding: driven by treesitter, files open fully expanded
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+-- Show a definition's signature in place of the fold's first line, which for a
+-- decorated function is a decorator (see lua/foldtext.lua)
+vim.opt.foldtext = "v:lua.require'foldtext'.foldtext()"
+-- Without this every file would open fully collapsed (foldlevel defaults to 0)
+vim.opt.foldlevel = 99
+-- One column, and none at all when the view has no folds to mark
+vim.opt.foldcolumn = "auto:1"
+vim.keymap.set("n", "<leader>uf", function()
+  vim.wo.foldcolumn = vim.wo.foldcolumn == "0" and "auto:1" or "0"
+end, { desc = "Toggle fold column" })
+
 -- window borders
-vim.opt.fillchars = { vert = "│", vertleft = "┤", vertright = "├", verthoriz = "┼", horiz = "─" }
+vim.opt.fillchars = {
+  vert = "│", vertleft = "┤", vertright = "├", verthoriz = "┼", horiz = "─",
+  -- foldsep defaults to "│", which draws a full-height bar beside every open fold
+  foldopen = "▾", foldclose = "▸", foldsep = " ",
+}
 vim.api.nvim_set_hl(0, "WinSeparator", { fg = "#888888", bold = true })
