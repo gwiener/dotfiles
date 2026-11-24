@@ -6,6 +6,8 @@ return {
     "nvim-tree/nvim-web-devicons",
     "MunifTanjim/nui.nvim",
     {"3rd/image.nvim", opts = {}},
+    -- Enables "w" (open_with_window_picker) to choose the target split
+    {"s1n7ax/nvim-window-picker", version = "2.*", opts = { hint = "floating-big-letter" }},
   },
   lazy = false,
   opts = {
