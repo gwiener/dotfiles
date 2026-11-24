@@ -23,6 +23,7 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup("plugins")
 require("git-keys")
 require("file-keys")
+require("completion")
 
 -- Enable absolute line numbers
 vim.opt.number = true

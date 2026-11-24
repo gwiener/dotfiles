@@ -3,6 +3,9 @@ return {
   version = "1.*",
   dependencies = { "rafamadriz/friendly-snippets" },
   opts = {
+    -- Off inside comments and strings, and switchable per buffer
+    -- (see lua/completion.lua)
+    enabled = function() return require("completion").enabled() end,
     keymap = {
       preset = "none",
       ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
@@ -39,7 +42,8 @@ return {
     sources = {
       default = { "lsp", "snippets", "path", "buffer" },
       per_filetype = {
-        markdown = { "buffer" },
+        -- "lsp" carries obsidian.nvim's in-process note/tag/link completion
+        markdown = { "lsp", "buffer" },
         text = { "buffer" },
         gitcommit = { "buffer" },
         task = { "buffer" }
