@@ -23,6 +23,7 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup("plugins")
 require("git-keys")
 require("file-keys")
+require("qf-keys")
 require("completion")
 
 -- Enable absolute line numbers
@@ -40,7 +41,7 @@ vim.keymap.set('n', '<M-/>', ':nohlsearch<CR>')
 vim.opt.spelllang = 'en_us'
 vim.opt.spell = true
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "lazy", "mason", "noice" },
+  pattern = { "lazy", "mason", "noice", "qf" },
   callback = function() vim.opt_local.spell = false end,
 })
 
