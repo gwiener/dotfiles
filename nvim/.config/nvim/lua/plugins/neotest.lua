@@ -34,7 +34,7 @@ return {
         },
         discovery = {
           -- limit parallel discovery to avoid "Too many open files" (EMFILE)" on large repos
-          concurrent = 4,
+          concurrent = 6,
           enable = true
         }
       })
