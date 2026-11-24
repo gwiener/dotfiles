@@ -68,6 +68,11 @@ return {
           },
           root_dir = function(bufnr, on_dir)
             local fname = vim.api.nvim_buf_get_name(bufnr)
+            -- Unnamed buffer: nothing to search upwards from.
+            if fname == "" then
+              on_dir(vim.fn.getcwd())
+              return
+            end
             local pyproject = vim.fs.root(fname, "pyproject.toml")
             local git_root = vim.fs.root(fname, ".git")
             if git_root and pyproject and git_root ~= pyproject then
@@ -82,10 +87,16 @@ return {
                 end
               end
             end
-            on_dir(pyproject)
+            -- Never hand back nil: on_dir(nil) still starts the client, just with
+            -- root_dir unset, which breaks anything reading it. Fall back so a loose
+            -- .py file outside any project still gets analysed.
+            on_dir(pyproject or git_root or vim.fs.dirname(fname))
           end,
           on_init = function(client)
-            local venv_python = client.config.root_dir .. "/.venv/bin/python"
+            if not client.root_dir then
+              return
+            end
+            local venv_python = client.root_dir .. "/.venv/bin/python"
             if vim.uv.fs_stat(venv_python) then
               client.config.settings = vim.tbl_deep_extend("force", client.config.settings or {}, {
                 python = { pythonPath = venv_python }
