@@ -1,9 +1,6 @@
 return {
   "obsidian-nvim/obsidian.nvim",
   version = "*", -- use latest release, remove to use latest commit
-  init = function()
-    vim.opt.conceallevel = 2
-  end,
   ---@module 'obsidian'
   ---@type obsidian.config
   opts = {
@@ -15,12 +12,7 @@ return {
         path = "~/MIND/",
       },
     },
-    ui = {
-      hl_groups = {
-        ObsidianHighlightText = {
-          bg = "#bdaa68"
-        }
-      }
-    }
+    -- Rendering is left to render-markdown.nvim, which also manages conceallevel
+    ui = { enable = false },
   },
 }
