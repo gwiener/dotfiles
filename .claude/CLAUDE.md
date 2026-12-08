@@ -27,5 +27,6 @@ to symlink. Do not run stow — the user does that manually.
 - ghostty — Ghostty terminal config
 - nvim — Neovim config (Lazy.nvim)
 - raycast — Raycast scripts (stowed to ~/.local/share/raycast/)
+- rex — Rex terminal/multiplexer config (init.lua)
 - starship — Starship prompt config
 - zsh — ZSH plugins (completions, aliases, tool integrations)

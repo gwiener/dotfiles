@@ -14,6 +14,7 @@ stow package mirroring the home directory structure. Install any package with:
 | ghostty    | Ghostty terminal configuration    |
 | nvim       | Neovim config (Lazy.nvim)         |
 | raycast    | Raycast shared scripts            |
+| rex        | Rex multiplexer key bindings      |
 | starship   | Starship prompt theme             |
 | task       | TaskWarrior configuration & hooks |
 | yazi       | Yazi file manager & previewers    |
