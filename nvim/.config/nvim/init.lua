@@ -25,6 +25,7 @@ require("git-keys")
 require("file-keys")
 require("qf-keys")
 require("completion")
+require("rex-server")
 
 -- Enable absolute line numbers
 vim.opt.number = true

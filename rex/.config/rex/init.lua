@@ -63,3 +63,6 @@ for direction in pairs(EDGES) do
 end
 
 rex.bind("ctrl+cmd+=", "pane.balance")
+
+-- cmd+shift+o: pick a file the terminal's output refers to, open it in Neovim
+require("file_links")
