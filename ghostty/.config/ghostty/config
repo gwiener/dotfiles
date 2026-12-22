@@ -6,9 +6,10 @@ adjust-cursor-thickness = 2
 
 # Appearance
 theme = light:GitHub Light Default,dark:GitHub Dark Default
-# font-family = "Monaspace Neon Medium"
-font-family = "JetBrains Mono"
-font-size = 14
+font-family = "Monaspace Neon Medium"
+# font-family = "JetBrains Mono"
+# font-family = "Monoid Retina"
+font-size = 16
 
 # Working directory policy:
 # 1. New window in home dir
@@ -26,7 +27,7 @@ macos-option-as-alt = true
 keybind = global:cmd+\=toggle_quick_terminal
 quick-terminal-position=center
 quick-terminal-animation-duration=0
-quick-terminal-size=60%,60%
+quick-terminal-size=1080px,720px
 
 # Coding agents (aka Claude Code) tweaks
 keybind = shift+enter=text:\x1b\r
