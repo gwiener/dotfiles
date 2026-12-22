@@ -3,6 +3,7 @@ return {
   dependencies = {
     "nvim-lua/plenary.nvim",
     "nvim-telescope/telescope-live-grep-args.nvim",
+    { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
   },
   opts = function()
     local actions = require("telescope.actions")
@@ -37,6 +38,7 @@ return {
   config = function(_, opts)
     require("telescope").setup(opts)
     require("telescope").load_extension("live_grep_args")
+    require("telescope").load_extension("fzf")
     local builtin = require("telescope.builtin")
     local lga = require("telescope").extensions.live_grep_args
     vim.keymap.set('n', '<leader>ff', builtin.git_files, { desc = "Find file (git)" })
