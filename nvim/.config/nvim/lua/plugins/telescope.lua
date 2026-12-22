@@ -13,7 +13,7 @@ return {
         layout_strategy = "flex",
         layout_config = {
           flex = {
-            flip_columns = 120,
+            flip_columns = 200,
             flip_lines = 30,
           },
         },
