@@ -64,6 +64,9 @@ end
 
 rex.bind("ctrl+cmd+=", "pane.balance")
 
+-- alt+shift+cmd+arrows: move the focused pane beside its neighbour
+require("pane_move")
+
 -- cmd+shift+o: pick a file the terminal's output refers to, open it in Neovim
 require("file_links")
 
