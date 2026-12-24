@@ -1,11 +1,13 @@
--- Neovim's side of Rex's file link picker (rex/.config/rex/file_links.lua).
+-- Neovim's side of Rex's file link and buffer mention pickers
+-- (rex/.config/rex/file_links.lua, rex/.config/rex/buffer_mentions.lua).
 --
 -- In a Rex pane, Neovim listens on a socket named after the pane, so the
--- picker can tell which panes run an editor and send the chosen file to one:
+-- pickers can tell which panes run an editor and call into one:
 --   nvim --server <socket> --remote-expr "v:lua.require'rex-server'.open(...)"
+--   nvim --server <socket> --remote-expr "v:lua.require'rex-server'.buffers()"
 local M = {}
 
--- Keep in step with SOCKET_DIR in rex/.config/rex/file_links.lua
+-- Keep in step with SOCKET_DIR in rex/.config/rex/nvim_panes.lua
 local SOCKET_DIR = vim.fs.joinpath(vim.env.HOME, ".local/state/nvim/rex")
 
 --- Whether a live Neovim already listens on `socket`
@@ -56,6 +58,25 @@ function M.open(path, line, col)
     end
   end)
   return ""
+end
+
+--- The files open in listed buffers, as a JSON list of absolute paths: the
+--- current buffer first, then the rest, most recently used first.
+---@return string
+function M.buffers()
+  local current = vim.api.nvim_get_current_buf()
+  local infos = vim.tbl_filter(function(info)
+    return info.name ~= "" and vim.bo[info.bufnr].buftype == ""
+  end, vim.fn.getbufinfo({ buflisted = 1 }))
+  table.sort(infos, function(a, b)
+    if (a.bufnr == current) ~= (b.bufnr == current) then
+      return a.bufnr == current
+    end
+    return a.lastused > b.lastused
+  end)
+  return vim.json.encode(vim.tbl_map(function(info)
+    return info.name
+  end, infos))
 end
 
 listen()

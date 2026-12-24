@@ -2,41 +2,23 @@
 -- refers to, such as the `path:line` links Claude Code prints, in the command
 -- palette, newest first, and opens the chosen one in Neovim at its line.
 --
--- Neovim in a Rex pane listens on a socket named after the pane
--- (nvim/.config/nvim/lua/rex-server.lua). The file opens in such an editor in
--- the same window, or else in another window of the session, which then gets
--- focus. With none running, Neovim opens in a new split beside the terminal.
+-- Neovim in a Rex pane listens on a socket named after the pane (see
+-- nvim_panes.lua). The file opens in such an editor in the same window, or
+-- else in another window of the session, which then gets focus. With none
+-- running, Neovim opens in a new split beside the terminal.
+
+local panes = require("nvim_panes")
 
 local M = {}
 
-local TERMINAL = "com.superlogical.terminal"
-local HOME = os.getenv("HOME")
--- Keep in step with SOCKET_DIR in nvim/.config/nvim/lua/rex-server.lua
-local SOCKET_DIR = HOME .. "/.local/state/nvim/rex"
+local TERMINAL = panes.TERMINAL
+local HOME = panes.HOME
+local is_file = panes.is_file
+local display = panes.display
 -- How much of the end of the output to scan
 local TAIL_BYTES = 256 * 1024
 -- The most rows the command palette's list takes
 local MAX_ITEMS = 2000
---- Whether `path` is a file that can be read, and not a directory, which
---- opens but fails to read.
-local function is_file(path)
-  local f = io.open(path)
-  if not f then
-    return false
-  end
-  local _, err = f:read(1)
-  f:close()
-  return err == nil
-end
-
--- The server's PATH may lack Homebrew's directory
-local NVIM = "nvim"
-for _, candidate in ipairs({ "/opt/homebrew/bin/nvim", "/usr/local/bin/nvim" }) do
-  if is_file(candidate) then
-    NVIM = candidate
-    break
-  end
-end
 
 --- The last TAIL_BYTES of a terminal's screen and scrollback, as plain text
 --- with wrapped lines joined.
@@ -62,14 +44,6 @@ local function read_output(block_id)
   until b.eof or #b.data == 0
   -- The first line likely starts partway through
   return (table.concat(parts):gsub("^[^\n]*\n", ""))
-end
-
---- The working directory of the terminal's foreground program, which relative
---- paths in its output are relative to.
-local function program_cwd(block_id)
-  local p = rex.block.call(TERMINAL, "process", { block_id = block_id })
-  local fg = p and (p.foreground or p.child)
-  return fg and fg.cwd or HOME
 end
 
 --- Split a token such as `src/a.py:12:5`, `a.py:12-20` or `a.md#L12` into a
@@ -104,17 +78,6 @@ local function resolve(path, cwd)
   return is_file(path) and path or nil
 end
 
---- How to show an absolute path: relative to `cwd` when under it.
-local function display(path, cwd)
-  if path:sub(1, #cwd + 1) == cwd .. "/" then
-    return path:sub(#cwd + 2)
-  end
-  if path:sub(1, #HOME + 1) == HOME .. "/" then
-    return "~" .. path:sub(#HOME + 1)
-  end
-  return path
-end
-
 --- The file references in `text`, newest first and without repeats, each as
 --- { path = absolute path, line =, col = }.
 function M.find_refs(text, cwd)
@@ -139,50 +102,19 @@ function M.find_refs(text, cwd)
   return refs
 end
 
---- The session's blocks, those in `block_id`'s window first, leaving out
---- `block_id` itself.
-local function nearby_blocks(block_id)
-  local view = rex.session.view{}
-  local near, far = {}, {}
-  for _, window in ipairs(view and view.windows or {}) do
-    local ids, here = {}, false
-    for _, layer in ipairs(window.layers or {}) do
-      for _, block in ipairs(layer.blocks or {}) do
-        if block.block_id == block_id then
-          here = true
-        elseif block.creator_name == TERMINAL then
-          ids[#ids + 1] = block.block_id
-        end
-      end
-    end
-    for _, id in ipairs(ids) do
-      table.insert(here and near or far, id)
-    end
-  end
+--- Open `ref` in a Neovim running in another pane of the session, those in
+--- `block_id`'s window first, and focus that pane. Returns whether one took it.
+function M.open_in_running(ref, block_id)
+  local expr = string.format("v:lua.require'rex-server'.open(%s, %d, %d)",
+    panes.vim_string(ref.path), ref.line, ref.col)
+  local near, far = panes.nearby_blocks(block_id)
   for _, id in ipairs(far) do
     near[#near + 1] = id
   end
-  return near
-end
-
-local function vim_string(s)
-  return "'" .. s:gsub("'", "''") .. "'"
-end
-
---- Open `ref` in a Neovim running in another pane of the session, and focus
---- that pane. Returns whether one took it.
-function M.open_in_running(ref, block_id)
-  local expr = string.format("v:lua.require'rex-server'.open(%s, %d, %d)",
-    vim_string(ref.path), ref.line, ref.col)
-  for _, id in ipairs(nearby_blocks(block_id)) do
-    local socket = SOCKET_DIR .. "/" .. id:gsub("^block:", "") .. ".sock"
-    local listening = rex.exec({ "/bin/test", "-S", socket })
-    if listening and listening.ok then
-      local r = rex.exec({ NVIM, "--server", socket, "--remote-expr", expr }, { timeout = 3 })
-      if r and r.ok then
-        rex.session.focus_block{ block_id = id }
-        return true
-      end
+  for _, id in ipairs(near) do
+    if panes.remote_expr(id, expr) then
+      rex.session.focus_block{ block_id = id }
+      return true
     end
   end
   return false
@@ -216,7 +148,7 @@ rex.action{
   run = function(ctx)
     local text, err = read_output(ctx.block_id)
     assert(text, err)
-    local cwd = program_cwd(ctx.block_id)
+    local cwd = panes.program_cwd(ctx.block_id)
     local refs = M.find_refs(text, cwd)
     if #refs == 0 then
       error("No file references in this pane's output")

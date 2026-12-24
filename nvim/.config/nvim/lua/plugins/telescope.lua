@@ -47,6 +47,7 @@ return {
     vim.keymap.set('n', '<leader>fs', builtin.lsp_document_symbols, { desc = "Find symbol (file)" })
     vim.keymap.set('n', '<leader>fS', builtin.lsp_dynamic_workspace_symbols, { desc = "Find symbol (workspace)" })
     vim.keymap.set('n', '<leader>fr', builtin.lsp_references, { desc = "Find references" })
+    vim.keymap.set('n', '<leader>fi', builtin.lsp_implementations, { desc = "Find implementations" })
     vim.keymap.set('n', '<leader>fd', builtin.diagnostics, { desc = "Find diagnostics" })
     vim.keymap.set('n', '<leader>fb', builtin.buffers, { desc = "Find buffer" })
   end

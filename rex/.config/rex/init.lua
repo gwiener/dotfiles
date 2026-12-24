@@ -66,3 +66,6 @@ rex.bind("ctrl+cmd+=", "pane.balance")
 
 -- cmd+shift+o: pick a file the terminal's output refers to, open it in Neovim
 require("file_links")
+
+-- cmd+shift+2 (cmd+@): pick a file open in Neovim in this window, type it as @path
+require("buffer_mentions")
