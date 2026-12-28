@@ -1,0 +1,97 @@
+#!/bin/zsh
+# List the files that NeoVim, running in Rex panes, holds with unsaved
+# changes, under the git repo of a path (or under the path itself, outside a
+# repo). Guards Claude Code's edits against colliding with edits in progress.
+#
+# Usage:
+#   nvim-unsaved [PATH]   Print the unsaved files under PATH's repo (default:
+#                         the current folder). Exit 1 when there are any.
+#   nvim-unsaved --hook   Claude Code PreToolUse hook for Edit|Write|MultiEdit|
+#                         NotebookEdit: reads the tool call on stdin and blocks
+#                         it (exit 2) when the file's repo has unsaved files.
+#
+# Each NeoVim in a Rex pane listens on a socket named after the pane, and
+# answers with v:lua.require'rex-server'.modified(root)
+# (nvim/.config/nvim/lua/rex-server.lua). A socket nobody listens on, left by
+# an editor that crashed, is skipped. An editor that does not answer in time,
+# or was started before modified() existed, is reported but does not block.
+
+emulate -L zsh
+setopt null_glob
+
+# Keep in step with SOCKET_DIR in nvim/.config/nvim/lua/rex-server.lua and
+# rex/.config/rex/nvim_panes.lua
+SOCKET_DIR=$HOME/.local/state/nvim/rex
+TIMEOUT=2
+
+# The folder or file to check for `target`: its repo's top, or outside a
+# repo, `target` itself.
+function scope() {
+  local target=${1:A} dir=${1:A}
+  while [[ ! -d $dir ]]; do dir=${dir:h}; done
+  git -C "$dir" rev-parse --show-toplevel 2>/dev/null || print -r -- "$target"
+}
+
+# Ask every editor for its unsaved files under `root`. Sets the arrays
+# `unsaved_files` and `unchecked` (sockets of editors that could not answer).
+function ask_editors() {
+  local root=$1 sock out err
+  local expr="v:lua.require'rex-server'.modified('${root//\'/\'\'}')"
+  local -a guard=()
+  (( $+commands[timeout] )) && guard=(timeout $TIMEOUT)
+  local errfile=$(mktemp -t nvim-unsaved)
+  unsaved_files=() unchecked=()
+  for sock in $SOCKET_DIR/*.sock; do
+    [[ -S $sock ]] || continue
+    if out=$($guard nvim --server "$sock" --remote-expr "$expr" 2>$errfile) &&
+       out=$(jq -r '.[]?' <<< "$out" 2>/dev/null); then
+      unsaved_files+=(${(f)out})
+    elif ! grep -q 'E247' $errfile; then  # E247: nobody listens there
+      unchecked+=($sock)
+    fi
+  done
+  rm -f $errfile
+  unsaved_files=(${(u)unsaved_files})
+}
+
+function unchecked_note() {
+  local -a blocks=(${unchecked:t:r})
+  print -r -- "nvim-unsaved: could not ask ${#unchecked} NeoVim pane(s) for unsaved" \
+    "changes (busy, or started before rex-server.modified existed): ${(j:, :)blocks}"
+}
+
+function hook() {
+  local target
+  target=$(jq -r '.tool_input.file_path // .tool_input.notebook_path // empty') || return 0
+  [[ -n $target ]] || return 0
+  local root=$(scope "$target")
+  ask_editors "$root"
+  if (( $#unsaved_files )); then
+    {
+      print -r -- "BLOCKED by nvim-unsaved: NeoVim has unsaved changes under $root:"
+      print -rl -- "  "${^unsaved_files}
+      print -r -- "Stop and tell the user. Do not edit these or other files in this repo"
+      print -r -- "by any other means (Bash, scripts) until they save or discard them in"
+      print -r -- "NeoVim and ask you to go on."
+    } >&2
+    return 2
+  fi
+  if (( $#unchecked )); then
+    jq -n --arg msg "$(unchecked_note)" '{systemMessage: $msg}'
+  fi
+  return 0
+}
+
+function main() {
+  local -a unsaved_files unchecked
+  if [[ $1 == --hook ]]; then
+    hook
+    return
+  fi
+  ask_editors "$(scope "${1:-$PWD}")"
+  (( $#unchecked )) && unchecked_note >&2
+  (( $#unsaved_files )) && print -rl -- $unsaved_files
+  (( $#unsaved_files == 0 ))
+}
+
+main "$@"

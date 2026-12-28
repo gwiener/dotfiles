@@ -25,7 +25,8 @@ to symlink. Do not run stow — the user does that manually.
 
 ## Packages
 - ghostty — Ghostty terminal config
-- nvim — Neovim config (Lazy.nvim)
+- nvim — Neovim config (Lazy.nvim), plus `nvim-unsaved` (~/.local/bin), the
+  Claude Code hook that blocks edits while Neovim panes hold unsaved changes
 - raycast — Raycast scripts (stowed to ~/.local/share/raycast/)
 - rex — Rex terminal/multiplexer config (init.lua)
 - starship — Starship prompt config

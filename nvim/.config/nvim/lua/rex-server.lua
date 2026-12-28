@@ -1,13 +1,17 @@
 -- Neovim's side of Rex's file link and buffer mention pickers
--- (rex/.config/rex/file_links.lua, rex/.config/rex/buffer_mentions.lua).
+-- (rex/.config/rex/file_links.lua, rex/.config/rex/buffer_mentions.lua), and
+-- of the unsaved-edits check that guards Claude Code's edits
+-- (nvim/.local/bin/nvim-unsaved).
 --
 -- In a Rex pane, Neovim listens on a socket named after the pane, so the
 -- pickers can tell which panes run an editor and call into one:
 --   nvim --server <socket> --remote-expr "v:lua.require'rex-server'.open(...)"
 --   nvim --server <socket> --remote-expr "v:lua.require'rex-server'.buffers()"
+--   nvim --server <socket> --remote-expr "v:lua.require'rex-server'.modified(...)"
 local M = {}
 
--- Keep in step with SOCKET_DIR in rex/.config/rex/nvim_panes.lua
+-- Keep in step with SOCKET_DIR in rex/.config/rex/nvim_panes.lua and
+-- nvim/.local/bin/nvim-unsaved
 local SOCKET_DIR = vim.fs.joinpath(vim.env.HOME, ".local/state/nvim/rex")
 
 --- Whether a live Neovim already listens on `socket`
@@ -77,6 +81,26 @@ function M.buffers()
   return vim.json.encode(vim.tbl_map(function(info)
     return info.name
   end, infos))
+end
+
+--- The files under `root` that have unsaved changes, as a JSON list of
+--- absolute paths. Paths are compared with symlinks resolved, so a file opened
+--- through a stowed link still counts as being in its repo. Asked by
+--- nvim-unsaved (nvim/.local/bin/nvim-unsaved) before an agent edits files.
+---@param root string
+---@return string
+function M.modified(root)
+  root = vim.uv.fs_realpath(root) or root
+  local paths = {}
+  for _, info in ipairs(vim.fn.getbufinfo({ bufmodified = 1 })) do
+    if info.name ~= "" and vim.bo[info.bufnr].buftype == "" then
+      local path = vim.uv.fs_realpath(info.name) or info.name
+      if path == root or path:sub(1, #root + 1) == root .. "/" then
+        paths[#paths + 1] = path
+      end
+    end
+  end
+  return vim.json.encode(paths)
 end
 
 listen()

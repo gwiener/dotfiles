@@ -47,6 +47,19 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function() vim.opt_local.spell = false end,
 })
 
+-- Reload files changed on disk, such as by Claude Code in another pane, when
+-- their buffers have no unsaved changes. autoread alone only reloads when
+-- Neovim happens to check, so check on focus, buffer switch and idle cursor.
+vim.opt.autoread = true
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermLeave" }, {
+  desc = "Reload files changed on disk",
+  callback = function()
+    if vim.fn.mode() ~= "c" and vim.fn.getcmdwintype() == "" then
+      vim.cmd("checktime")
+    end
+  end,
+})
+
 -- Folding: driven by treesitter, files open fully expanded
 vim.opt.foldmethod = "expr"
 vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"

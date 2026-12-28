@@ -9,7 +9,8 @@ local M = {}
 
 M.TERMINAL = "com.superlogical.terminal"
 M.HOME = os.getenv("HOME")
--- Keep in step with SOCKET_DIR in nvim/.config/nvim/lua/rex-server.lua
+-- Keep in step with SOCKET_DIR in nvim/.config/nvim/lua/rex-server.lua and
+-- nvim/.local/bin/nvim-unsaved
 local SOCKET_DIR = M.HOME .. "/.local/state/nvim/rex"
 
 --- Whether `path` is a file that can be read, and not a directory, which
