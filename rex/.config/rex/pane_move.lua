@@ -9,8 +9,14 @@
 -- 2. Otherwise, a touching pane on the perpendicular axis (above, then below
 --    for left/right; left, then right for up/down): move to its arrow side.
 -- Among several touching panes, the one sharing the longest edge wins.
+--
+-- A floating pane has no neighbours: it moves itself, by FLOATING_STEP percent
+-- of the window, staying inside it.
+
+local floating = require("floating")
 
 local EPS = 1e-6
+local FLOATING_STEP = 5
 
 -- rect = {x, y, w, h}. For each direction: the move_block split and side,
 -- and the fallback directions to look for a neighbour in.
@@ -98,7 +104,7 @@ end
 rex.action({
   name = "move_pane_beside",
   title = "Move Pane Beside Neighbour",
-  description = "Move the focused pane to a side of a neighbouring pane, changing the split orientation if needed.",
+  description = "Move the focused pane to a side of a neighbouring pane, changing the split orientation if needed. A floating pane moves itself.",
   category = "Pane",
   keywords = "pane move layout rearrange rotate orientation",
   args = { direction = "string" },
@@ -109,9 +115,13 @@ rex.action({
 
     local view, err = rex.session.view({})
     assert(view, err)
+    local layer = floating.find_layer(view, ctx.block_id)
+    if layer then
+      return floating.move(layer, args.direction, FLOATING_STEP)
+    end
     local blocks, rect = tiled_blocks(view, ctx.block_id)
     if not blocks then
-      return -- floating pane, or not found
+      return -- not found
     end
     local anchor = pick_anchor(blocks, ctx.block_id, rect, args.direction)
     if not anchor then
