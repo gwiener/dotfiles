@@ -16,4 +16,4 @@ zstyle ':fzf-tab:*' switch-group ',' '.'
 zstyle ':fzf-tab:*' use-fzf-default-opts yes
 zstyle ':completion:*:(task|tw):*' sort false
 
-eval "$(uv generate-shell-completion zsh)"
+cached_init uv generate-shell-completion zsh && source "$REPLY"
