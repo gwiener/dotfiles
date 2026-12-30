@@ -1,3 +1,22 @@
+-- github-theme links TelescopeSelection to CursorLine (barely visible in dark mode) and
+-- leaves the borders in the plain Normal foreground. Color both with the theme's Title
+-- accent instead: bright blue in dark mode, dark blue in light mode.
+local SELECTION_ALPHA = 0.3
+
+local function color_telescope()
+  local accent = vim.api.nvim_get_hl(0, { name = "Title", link = false }).fg
+  local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+  if not (accent and normal.bg) then
+    return
+  end
+  local selection_bg = require("color-blend")(accent, normal.bg, SELECTION_ALPHA)
+  vim.api.nvim_set_hl(0, "TelescopeSelection", { bg = selection_bg, bold = true })
+  vim.api.nvim_set_hl(0, "TelescopeSelectionCaret", { fg = accent, bg = selection_bg, bold = true })
+  -- The prompt/results/preview borders and titles link to these two
+  vim.api.nvim_set_hl(0, "TelescopeBorder", { fg = accent })
+  vim.api.nvim_set_hl(0, "TelescopeTitle", { fg = accent, bold = true })
+end
+
 return {
   "nvim-telescope/telescope.nvim",
   dependencies = {
@@ -37,6 +56,11 @@ return {
   end,
   config = function(_, opts)
     require("telescope").setup(opts)
+    color_telescope()
+    vim.api.nvim_create_autocmd("ColorScheme", {
+      group = vim.api.nvim_create_augroup("TelescopeColors", { clear = true }),
+      callback = color_telescope,
+    })
     require("telescope").load_extension("live_grep_args")
     require("telescope").load_extension("fzf")
     local builtin = require("telescope.builtin")

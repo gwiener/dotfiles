@@ -35,17 +35,7 @@ end
 -- Canceled items read as struck out
 custom_checkboxes.canceled.scope_highlight = "@markup.strikethrough"
 
--- Blend color `fg` over color `bg` (both 0xRRGGBB integers) by `alpha`
-local function blend(fg, bg, alpha)
-  local result = 0
-  for shift = 0, 16, 8 do
-    local f = bit.band(bit.rshift(fg, shift), 0xff)
-    local b = bit.band(bit.rshift(bg, shift), 0xff)
-    local mixed = math.floor(f * alpha + b * (1 - alpha) + 0.5)
-    result = bit.bor(result, bit.lshift(mixed, shift))
-  end
-  return result
-end
+local blend = require("color-blend")
 
 -- H1's default background links to DiffText, which github-theme makes a plain
 -- grey, so H1 looks plainer than H2-H4 (tinted DiffAdd/Change/Delete).
