@@ -1,6 +1,8 @@
 ###############################################################################
 #
 # Copyright 2006 - 2021, Tomas Babej, Paul Beckingham, Federico Hernandez.
+# 
+# **Modified 2026, Guy Wiener - Make `color.blocking` not pure white
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -44,7 +46,8 @@ color.recurring=rgb013
 color.scheduled=on rgb001
 color.until=
 color.blocked=white on color8
-color.blocking=black on color15
+# color.blocking=black on color15
+color.blocking=bold black on gray21
 
 # Project
 color.project.none=
