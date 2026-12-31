@@ -37,6 +37,9 @@ rex.bind("ctrl+cmd+=", "pane.balance")
 -- floating pane itself
 require("pane_move")
 
+-- ctrl+cmd+c: centerpiece layout for the focused pane; again on it restores
+require("layouts")
+
 -- cmd+shift+o: pick a file the terminal's output refers to, open it in Neovim
 require("file_links")
 
