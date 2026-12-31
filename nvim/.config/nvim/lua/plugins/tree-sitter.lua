@@ -6,7 +6,11 @@ return {
     build = ":TSUpdate",
     config = function()
       require("nvim-treesitter.configs").setup({
-        ensure_installed = { "lua", "javascript", "typescript", "python", "svelte" },
+        ensure_installed = {
+          "lua", "javascript", "typescript", "python", "svelte",
+          -- Config and data formats common in project repos
+          "toml", "yaml", "json", "sql", "bash", "gitignore",
+        },
         highlight = { enable = true },
         indent = { enable = true },
         textobjects = {

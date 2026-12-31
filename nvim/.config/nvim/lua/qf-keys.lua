@@ -1,6 +1,10 @@
 -- Quickfix and location list window keymaps.
 -- Both window types share filetype "qf"; win_gettype() tells them apart.
 
+-- Built-in :Cfilter / :Lfilter: keep (or with !, drop) entries matching a
+-- pattern, e.g. :Cfilter! /\.sqlite/
+vim.cmd.packadd("cfilter")
+
 -- Jump to the entry under the cursor and dismiss the list in one chord.
 local function jump_and_close()
   local list_win = vim.api.nvim_get_current_win()
