@@ -102,15 +102,22 @@ return {
               action = ":Telescope find_files",
             },
             {
+              icon = "\u{f0eed}", -- md-file_plus_outline
+              icon_hl = gradient_prefix .. 4,
+              key = "n",
+              desc = "New File",
+              action = ":ene | startinsert",
+            },
+            {
               icon = "\u{f0eaf}", -- md-text_box_search_outline
-              icon_hl = gradient_prefix .. 5,
+              icon_hl = gradient_prefix .. 7,
               key = "g",
               desc = "Grep",
               action = ":Telescope live_grep",
             },
             {
               icon = "\u{f0645}", -- md-file_tree
-              icon_hl = gradient_prefix .. 9,
+              icon_hl = gradient_prefix .. 10,
               key = "e",
               desc = "File Tree",
               action = ":Neotree filesystem left",
