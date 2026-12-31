@@ -14,6 +14,7 @@
 -- of the window, staying inside it.
 
 local floating = require("floating")
+local layouts = require("layouts")
 
 local EPS = 1e-6
 local FLOATING_STEP = 5
@@ -50,34 +51,6 @@ local function shared_edge(r, other, direction)
     return overlap(r[2], r[2] + r[4], other[2], other[2] + other[4])
   end
   return overlap(r[1], r[1] + r[3], other[1], other[1] + other[3])
-end
-
--- Collect the block nodes under a layout node, in tree order.
-local function leaves(node, out)
-  out = out or {}
-  if node.block_id then
-    out[#out + 1] = node
-  elseif node.split then
-    leaves(node.split.before, out)
-    leaves(node.split.after, out)
-  end
-  return out
-end
-
--- The tiled layout's blocks, if `block_id` is tiled in it.
-local function tiled_blocks(view, block_id)
-  for _, window in ipairs(view.windows or {}) do
-    for _, layer in ipairs(window.layers or {}) do
-      if layer.kind == "tiled" and layer.layout then
-        local blocks = leaves(layer.layout)
-        for _, leaf in ipairs(blocks) do
-          if leaf.block_id == block_id then
-            return blocks, leaf.rect
-          end
-        end
-      end
-    end
-  end
 end
 
 local function neighbour(blocks, block_id, rect, direction)
@@ -119,7 +92,7 @@ rex.action({
     if layer then
       return floating.move(layer, args.direction, FLOATING_STEP)
     end
-    local blocks, rect = tiled_blocks(view, ctx.block_id)
+    local blocks, rect = layouts.tiled_blocks(view, ctx.block_id)
     if not blocks then
       return -- not found
     end
